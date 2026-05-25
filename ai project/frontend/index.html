@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="AI-powered skin cancer detection system using EfficientNet-B0 trained on the HAM10000 dataset. Upload a skin lesion image for instant Melanoma / Non-Melanoma classification with Grad-CAM heatmap." />
+  <title>DermAI – Skin Cancer Detection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <meta http-equiv="Permissions-Policy" content="camera=*">
+</head>
+
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-brand" onclick="showPage('home')">
+        <div class="nav-icon">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <span>Derm<strong>AI</strong></span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active" id="nav-home" onclick="showPage('home'); return false;">Home</a></li>
+        <li><a href="#" class="nav-link" id="nav-about" onclick="showPage('about'); return false;">About</a></li>
+        <li><a href="#" class="nav-link" id="nav-contact" onclick="showPage('contact'); return false;">Contact</a></li>
+      </ul>
+      <button class="nav-analyze-btn" onclick="scrollToUpload()">Analyze Image</button>
+    </div>
+  </nav>
+
+  <!-- ===================== HOME PAGE ===================== -->
+  <div id="page-home" class="page active">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">🔬 Powered by EfficientNet-B0 · HAM10000 Dataset</div>
+        <h1 class="hero-title">
+          Early Skin Cancer<br />
+          <span class="gradient-text">Detection System</span>
+        </h1>
+        <p class="hero-subtitle">
+          Upload a dermoscopic image of a skin lesion and get an instant AI-powered analysis.
+          Our deep learning model classifies lesions as <strong>Melanoma</strong> or <strong>Non-Melanoma</strong>
+          with confidence scoring and Grad-CAM heatmap visualization.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollToUpload()">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Upload &amp; Analyze
+          </button>
+          <button class="btn-secondary" onclick="showPage('about')">
+            Learn More
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-value">10,015</span>
+            <span class="stat-label">Training Images</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value">EfficientNet-B0</span>
+            <span class="stat-label">Model Architecture</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value">Grad-CAM</span>
+            <span class="stat-label">Explainability</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <div class="illustration-ring ring-1"></div>
+        <div class="illustration-ring ring-2"></div>
+        <div class="illustration-ring ring-3"></div>
+        <div class="illustration-core">
+          <svg width="52" height="52" fill="none" viewBox="0 0 24 24" stroke="#3b82f6" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.042 21.672L13.684 16.6m0 0l-2.51 2.225.569-9.47 5.227 7.917-3.286-.672zM12 2.25V4.5m5.834.166l-1.591 1.591M20.25 10.5H18M7.757 14.743l-1.59 1.59M6 10.5H3.75m4.007-4.243l-1.59-1.59" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYZER SECTION ============ -->
+    <section class="upload-section" id="upload-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Analyze Your Image</h2>
+          <p class="section-subtitle">Upload a clear dermoscopic image of the skin lesion for analysis</p>
+        </div>
+
+        <div class="analyzer-grid">
+
+          <!-- Upload Card -->
+          <div class="card upload-card">
+            <div class="card-header">
+              <div class="card-icon blue">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <h3>Upload Image</h3>
+            </div>
+
+            <!-- Dropzone -->
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()"
+              ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+              <div class="dropzone-icon">
+                <svg width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="#94a3b8" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159" />
+                </svg>
+              </div>
+              <p class="dropzone-title">Drop image here or click to browse</p>
+              <p class="dropzone-hint">Supports JPEG, PNG · Max 10 MB</p>
+              <input type="file" id="file-input" accept="image/*" style="display:none"
+                onchange="handleFileSelect(event)" />
+            </div>
+
+            <!-- ✅ CAMERA BUTTON (CORRECT PLACE) -->
+            <button class="btn-secondary" onclick="startCamera()" style="margin-top:10px;">
+              📸 Use Camera
+            </button>
+
+            <!-- ✅ CAMERA VIEW -->
+            <video id="camera" autoplay playsinline
+              style="display:none; width:100%; margin-top:10px; border-radius:10px;"></video>
+
+            <!-- ✅ CAPTURE BUTTONS -->
+            <div id="camera-actions" style="display:none; margin-top:10px; gap:10px;">
+              <button class="btn-primary" onclick="capturePhoto()" style="flex:1; justify-content:center;">
+                📷 Capture Photo
+              </button>
+              <button class="btn-secondary" onclick="clearImage()" style="flex:1; justify-content:center;">
+                ✕ Cancel
+              </button>
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-box" id="preview-box" style="display:none">
+              <img id="preview-img" src="" alt="Preview" />
+              <div class="preview-info">
+                <span class="preview-filename" id="preview-filename"></span>
+                <button class="preview-remove" onclick="clearImage()">✕</button>
+              </div>
+            </div>
+
+            <!-- Predict -->
+            <button class="btn-predict" id="predict-btn" onclick="runPrediction()" disabled>
+              Run AI Analysis
+            </button>
+          </div>
+          <!-- Results Card -->
+          <div class="card results-card" id="results-area">
+            <!-- Placeholder -->
+            <div class="results-placeholder" id="results-placeholder">
+              <div class="placeholder-icon">
+                <svg width="52" height="52" fill="none" viewBox="0 0 24 24" stroke="#cbd5e1" stroke-width="1.2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0H3" />
+                </svg>
+              </div>
+              <p class="placeholder-title">Results appear here</p>
+              <p class="placeholder-hint">Upload an image and click "Run AI Analysis"</p>
+            </div>
+
+            <!-- Loading -->
+            <div class="results-loading" id="results-loading" style="display:none">
+              <div class="spinner-ring"></div>
+              <p class="loading-text">Analyzing image…</p>
+              <p class="loading-sub">Running EfficientNet inference &amp; Grad-CAM</p>
+            </div>
+
+            <!-- Result Content -->
+            <div id="results-content" style="display:none">
+              <!-- Banners -->
+              <div class="warning-banner" id="warning-banner" style="display:none">
+                <div class="warning-icon">⚠️</div>
+                <div>
+                  <strong>Melanoma Detected — Please Consult a Dermatologist</strong>
+                  <p>This AI analysis is for educational purposes only and does not replace professional medical advice.
+                  </p>
+                </div>
+              </div>
+              <div class="safe-banner" id="safe-banner" style="display:none">
+                <div class="safe-icon">✅</div>
+                <div>
+                  <strong>Non-Melanoma — Likely Benign Lesion</strong>
+                  <p>Always consult a dermatologist for a definitive clinical diagnosis.</p>
+                </div>
+              </div>
+
+              <!-- Prediction Row -->
+              <div class="result-prediction-row">
+                <div class="result-label-block" id="result-label-block">
+                  <span class="result-badge" id="result-badge"></span>
+                  <h2 class="result-label" id="result-label"></h2>
+                  <p class="result-description" id="result-description"></p>
+                </div>
+                <div class="confidence-ring-container">
+                  <svg class="confidence-ring" viewBox="0 0 120 120" width="110" height="110">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#1e2a4a" stroke-width="10" />
+                    <circle cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round"
+                      id="confidence-arc" stroke-dasharray="314" stroke-dashoffset="314"
+                      transform="rotate(-90 60 60)" />
+                  </svg>
+                  <div class="confidence-center">
+                    <span class="confidence-value" id="confidence-value">0%</span>
+                    <span class="confidence-text">confidence</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Side-by-side comparison -->
+              <div class="comparison-section" id="comparison-section" style="display:none">
+                <div class="comparison-title">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  Visual Explanation
+                </div>
+                <div class="comparison-grid">
+                  <div class="comparison-item">
+                    <span class="comparison-label">Original Image</span>
+                    <img id="original-img-compare" src="" alt="Original" class="comparison-img" />
+                  </div>
+                  <div class="comparison-item">
+                    <span class="comparison-label">Grad-CAM Heatmap</span>
+                    <img id="heatmap-img-compare" src="" alt="Grad-CAM" class="comparison-img" />
+                  </div>
+                </div>
+                <div class="gradcam-explanation">
+                  <span class="icon">🌡️</span>
+                  <span><strong>Red / warm areas</strong> indicate regions the model focused on most when making its
+                    prediction. Cool / blue areas were less influential.</span>
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="result-actions">
+                <button class="btn-reset" onclick="clearImage()">
+                  ↩ Analyze Another
+                </button>
+                <button class="btn-download" id="download-btn" onclick="downloadReport()">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Download Report
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY SECTION ============ -->
+    <section class="history-section" id="history-section">
+      <div class="container">
+        <div class="history-header">
+          <h2 class="section-title" style="font-size:1.5rem;">Prediction History</h2>
+          <button class="btn-clear-history" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div class="history-grid" id="history-grid">
+          <div class="history-empty">No predictions yet. Upload an image to get started.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES SECTION ============ -->
+    <section class="features-section">
+      <div class="container">
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Deep Learning AI</h3>
+            <p>EfficientNet-B0 architecture trained on 10,000+ dermoscopic images from the HAM10000 dataset.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔬</div>
+            <h3>Grad-CAM Explainability</h3>
+            <p>Visual heatmap highlights the exact regions of the lesion that influenced the AI's prediction.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Instant Results</h3>
+            <p>Get prediction, confidence score, and heatmap visualization in seconds.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📥</div>
+            <h3>Download Report</h3>
+            <p>Export your result as a PNG report with original image, Grad-CAM heatmap, and prediction details.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== ABOUT PAGE ===================== -->
+  <div id="page-about" class="page">
+    <section class="page-hero about-hero">
+      <div class="container">
+        <div class="page-hero-content">
+          <div class="page-badge">📖 About the Project</div>
+          <h1>Understanding the System</h1>
+          <p>A final-year deep learning project leveraging state-of-the-art computer vision for early skin cancer
+            detection.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="about-icon">🩺</div>
+            <h2>What is Skin Cancer?</h2>
+            <p>Skin cancer is the most common cancer globally. It occurs when skin cells grow uncontrollably due to DNA
+              damage from ultraviolet (UV) radiation or other causes.</p>
+            <p><strong>Melanoma</strong> is the most dangerous type. While it accounts for only ~1% of skin cancers, it
+              causes the vast majority of skin cancer deaths.</p>
+            <p><strong>Non-melanoma</strong> skin cancers are more common but usually less dangerous when caught early.
+            </p>
+            <div class="about-stat-row">
+              <div class="about-stat">
+                <span class="about-stat-value">1 in 5</span>
+                <span class="about-stat-label">Americans get skin cancer</span>
+              </div>
+              <div class="about-stat">
+                <span class="about-stat-value">99%</span>
+                <span class="about-stat-label">Survival rate if caught early</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-card">
+            <div class="about-icon">📦</div>
+            <h2>HAM10000 Dataset</h2>
+            <p>The <strong>Human Against Machine with 10000 training images (HAM10000)</strong> dataset is a large
+              collection of multi-source dermatoscopic images of common pigmented skin lesions.</p>
+            <ul class="about-list">
+              <li>10,015 dermoscopic images</li>
+              <li>7 different lesion categories</li>
+              <li>Collected from clinics in Austria and Australia</li>
+              <li>Includes patient metadata (age, sex, localization)</li>
+              <li>Benchmark dataset for skin lesion classification</li>
+            </ul>
+            <p>For this project, the dataset is binarized into <strong>Melanoma</strong> vs.
+              <strong>Non-Melanoma</strong> for focused binary classification.</p>
+          </div>
+
+          <div class="about-card">
+            <div class="about-icon">⚙️</div>
+            <h2>EfficientNet-B0 Model</h2>
+            <p><strong>EfficientNet</strong> is a family of CNNs developed by Google that achieves state-of-the-art
+              accuracy with significantly fewer parameters.</p>
+            <ul class="about-list">
+              <li>Compound scaling of width, depth, and resolution</li>
+              <li>Transfer learning from ImageNet weights</li>
+              <li>Fine-tuned on the HAM10000 dataset</li>
+              <li>Input: 224×224 RGB dermoscopic images</li>
+              <li>Output: Binary probability (Melanoma / Non-Melanoma)</li>
+            </ul>
+          </div>
+
+          <div class="about-card">
+            <div class="about-icon">🌡️</div>
+            <h2>Grad-CAM Visualization</h2>
+            <p><strong>Gradient-weighted Class Activation Mapping (Grad-CAM)</strong> generates a visual heatmap showing
+              which regions of the input image were most important for the model's prediction.</p>
+            <ul class="about-list">
+              <li>Uses gradients flowing into the last convolutional layer</li>
+              <li>Heat colors indicate importance (red = high, blue = low)</li>
+              <li>Helps doctors understand what the AI "sees"</li>
+              <li>Key tool for Explainable AI (XAI) in medical imaging</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pipeline-section">
+          <h2 class="section-title" style="text-align:center; margin-bottom:2rem;">How It Works</h2>
+          <div class="pipeline">
+            <div class="pipeline-step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <h4>Upload Image</h4>
+                <p>User uploads a dermoscopic lesion image</p>
+              </div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <h4>Preprocess</h4>
+                <p>Resize 224×224, normalize with ImageNet stats</p>
+              </div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <h4>Inference</h4>
+                <p>EfficientNet-B0 runs forward pass</p>
+              </div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <h4>Grad-CAM</h4>
+                <p>Heatmap generated for key regions</p>
+              </div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+              <div class="step-number">5</div>
+              <div class="step-content">
+                <h4>Results</h4>
+                <p>Prediction, confidence &amp; heatmap displayed</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== CONTACT PAGE ===================== -->
+  <div id="page-contact" class="page">
+    <section class="page-hero contact-hero">
+      <div class="container">
+        <div class="page-hero-content">
+          <div class="page-badge">👥 Team &amp; Contact</div>
+          <h1>Meet the Team</h1>
+          <p>This project was developed as part of our final-year engineering project in Artificial Intelligence &amp;
+            Machine Learning.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <div class="container">
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar" style="background: linear-gradient(135deg, #2563eb, #7c3aed);">L</div>
+            <h3 class="team-name">Lasya</h3>
+            <p class="team-role">Lead Developer &amp; ML Engineer</p>
+            <p class="team-bio">Responsible for model training, backend development, and Grad-CAM integration.</p>
+            <div class="team-tags">
+              <span class="tag">PyTorch</span>
+              <span class="tag">FastAPI</span>
+              <span class="tag">Computer Vision</span>
+            </div>
+          </div>
+
+          <div class="team-card">
+            <div class="team-avatar" style="background: linear-gradient(135deg, #0891b2, #2563eb);">AI</div>
+            <h3 class="team-name">AI Team</h3>
+            <p class="team-role">Research &amp; Dataset</p>
+            <p class="team-bio">Curated the HAM10000 dataset, performed data augmentation and model evaluation.</p>
+            <div class="team-tags">
+              <span class="tag">Dataset Analysis</span>
+              <span class="tag">Model Evaluation</span>
+              <span class="tag">Research</span>
+            </div>
+          </div>
+
+          <div class="team-card">
+            <div class="team-avatar" style="background: linear-gradient(135deg, #059669, #0891b2);">UI</div>
+            <h3 class="team-name">UI/UX Team</h3>
+            <p class="team-role">Frontend Development</p>
+            <p class="team-bio">Designed and implemented the modern, responsive web interface for this application.</p>
+            <div class="team-tags">
+              <span class="tag">HTML/CSS</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">UI Design</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-info-card">
+          <h2>Project Information</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Project Title</span>
+              <span class="info-value">Skin Cancer Detection Using Deep Learning (HAM10000)</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Model</span>
+              <span class="info-value">EfficientNet-B0 (PyTorch)</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Dataset</span>
+              <span class="info-value">HAM10000 — 10,015 dermoscopic images</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Backend</span>
+              <span class="info-value">Python · FastAPI · PyTorch · Grad-CAM</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Explainability</span>
+              <span class="info-value">Grad-CAM Heatmap Visualization</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Disclaimer</span>
+              <span class="info-value">For educational/research purposes only. Not a substitute for clinical
+                diagnosis.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">Derm<strong>AI</strong></span>
+      <span class="footer-copy">© 2024 Skin Cancer Detection System · Final Year Project · For Educational Use
+        Only</span>
+      <div class="footer-links">
+        <a href="#" onclick="showPage('home'); return false;">Home</a>
+        <a href="#" onclick="showPage('about'); return false;">About</a>
+        <a href="#" onclick="showPage('contact'); return false;">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
